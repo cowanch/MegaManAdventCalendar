@@ -12,6 +12,7 @@
     import type { IGameInfo } from "@/interfaces/IGameInfo";
     import type { IRobotMasterProfile } from "@/interfaces/IRobotMasterProfile";
     import { getTitle } from "@/utils/assetsLoader";
+    import { getXScale } from "@/utils/scaling";
 
     const emit = defineEmits(["complete", "back"]);
     
@@ -45,9 +46,14 @@
     const showPassword = ref<boolean>(false);
 
     const spriteOrigin = computed(() => {
-        if (frameIndex !== undefined) {
-            const x = 471 + (frameIndex % 5) * 240;
-            const y = (32 + Math.floor(frameIndex / 5) * 192);
+        if (frameIndex !== undefined && !isNaN(frameIndex)) {
+            console.log(frameIndex);
+            const frameRect = document.getElementsByClassName("frame")[frameIndex].getBoundingClientRect();
+            const x = frameRect.left / getXScale();
+            const y = frameRect.bottom / getXScale();
+            console.log("testing in Intro.vue - spriteOrigin");
+            console.log(frameRect);
+            console.log(getXScale());
             return { x, y };
         }
         return undefined;
@@ -158,11 +164,11 @@
         background-color: #3CBCFC;
         border-top: 6px solid #FCFCFC;
         border-bottom: 6px solid #FCFCFC;
-        height: 228px;
-        position: absolute;
+        height: calc(228px * var(--sy));
+        position: fixed;
         width: 100%;
         z-index: -1;
-        top: 344px;
+        top: calc(344px * var(--sy));
         display: grid;
         grid-template-columns: repeat(3, 33%);
         justify-content: center;

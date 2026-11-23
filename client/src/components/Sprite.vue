@@ -4,6 +4,7 @@
     import type { IGameInfo } from "@/interfaces/IGameInfo";
     import type { IRobotMasterProfile } from "@/interfaces/IRobotMasterProfile";
     import { getSprite } from "@/utils/assetsLoader";
+    import { getXScale } from "@/utils/scaling";
 
     const emit = defineEmits(["anim-finished"]);
 
@@ -42,14 +43,10 @@
         return "";
     });
 
-    const xScale = computed(() => {
-        return document.body.clientWidth / 1920;
-    });
-
     const leftPosition = computed(() => {
         const screenWidth = document.body.clientWidth;
         const spriteWidth = profile?.spriteWidth ?? 0;
-        return ((screenWidth / xScale.value) - spriteWidth) / 2;
+        return (screenWidth - spriteWidth) / 2;
     });
 
     const topPosition = computed(() => {
@@ -91,7 +88,8 @@
     function onBeforeEnter(el: any) {
         if (leftPosition.value && topPosition.value && originPosition && profile) {
             gsap.set(el, {
-                x: originPosition.x - leftPosition.value - (profile.spriteWidth / 2),
+                // x: originPosition.x - leftPosition.value - ((profile.spriteWidth / 2) / getXScale()),
+                x: originPosition.x - leftPosition.value,
                 y: (originPosition.y - (spriteHeight.value - 96)) - topPosition.value,
             });
         }
@@ -115,7 +113,8 @@
 </script>
 
 <template>
-    <Transition @before-enter="onBeforeEnter"  @enter="onEnter" @after-enter="onAfterEnter">
+    <!-- <Transition @before-enter="onBeforeEnter" @enter="onEnter" @after-enter="onAfterEnter"> -->
+    <Transition @before-enter="onBeforeEnter">
         <div class="entity sprite" v-if="spriteStyle" :style="spriteStyle" />
     </Transition>
 </template>
@@ -125,5 +124,6 @@
         margin: auto;
         position: absolute;
         z-index: 3;
+        scale: var(--sy);
     }
 </style>

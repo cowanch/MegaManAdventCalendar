@@ -26,16 +26,9 @@ body {
     @media (max-width: 768px) {
         background-size: round(calc(var(--tile-width) * var(--sx) * 3.4), 1px)
             round(calc(var(--tile-height) * var(--sy)), 1px);
+        overflow-y: auto;
+        touch-action: pan-y;
     }
-}
-#app {
-    width: 1920px;
-    height: 1080px;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform-origin: center center;
-    transform: translate(-50%, -50%) scaleX(var(--sx)) scaleY(var(--sy));
 }
 .entity {
     scale: calc(var(--sy) / var(--sx)) calc(var(--sy) / var(--sy));

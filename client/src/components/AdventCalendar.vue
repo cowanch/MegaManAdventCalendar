@@ -17,6 +17,7 @@ import type { IGameInfo } from '@/interfaces/IGameInfo'
 import type { IPortraitProps } from '@/interfaces/IPortraitProps'
 import type { IRobotMasterProfile } from '@/interfaces/IRobotMasterProfile'
 import { getGameInfo } from '@/utils/gameInfo'
+import { isMobile } from '@/utils/scaling';
 
 const RobotMasterProfiles: Record<ERobotMasterId, IRobotMasterProfile> = GetRobotMasterProfiles()
 const DLN001_INDEX = 12
@@ -75,7 +76,11 @@ const selectedGameInfo = computed<IGameInfo | undefined>(() => {
 })
 
 const rowCount = computed<number>(() => {
-    return document.body.clientWidth > 768 ? 5 : 3;
+    return isMobile() ? 3 : 5;
+})
+
+const colCount = computed<number>(() => {
+    return isMobile() ? 8 : 5;
 })
 
 const dayData = ref<{ day: number; id: number | undefined }[]>([])
@@ -144,12 +149,16 @@ function initProfiles(dayData: { day: number; id: number | undefined }[]) {
 }
 
 function getRow(row: number): { [index: number]: IPortraitProps | undefined } {
-    if (row < 1 || row > 5) {
-        throw new Error('Row must be 1 or 5')
+    if (row < 1 || row > colCount.value) {
+        throw new Error(`Row must be between 1 or ${colCount.value}`)
     }
     const rowObj: { [index: number]: IPortraitProps | undefined } = {}
+    const mobile = isMobile()
     for (let i = 0; i < rowCount.value; i++) {
-        const index = (row - 1) * 5 + i
+        let index = (row - 1) * rowCount.value + i
+        if (mobile && index >= DLN001_INDEX) {
+            index++
+        }
         if (portraitProps[index]) {
             rowObj[index] = showPortraits.value ? portraitProps[index].value : undefined
         }
@@ -254,24 +263,26 @@ function onIntroComplete() {
 </script>
 
 <template>
-    <Title v-if="showTitle" @start="startCalendar" />
-    <HelpButton v-if="!showTitle" @click="showInstructions = true" />
-    <HowToPlay v-if="showInstructions" @back="showInstructions = false" />
-    <div class="grid-container">
-        <Transition v-for="row in 5" :name="row % 2 === 0 ? 'even' : 'odd'" :key="row">
-            <div class="container" v-if="showCalendar">
-                <Portrait
-                    v-for="(props, index) in getRow(row)"
-                    :key="index"
-                    class="portrait"
-                    v-bind="props"
-                    :is-hovered="index == highlightKey"
-                    :look-state="index == DLN001_INDEX ? lookState : undefined"
-                    @hover="onPortraitHover(index)"
-                    @click="onPortraitClick(index)"
-                />
-            </div>
-        </Transition>
+    <div class="calendar-container">
+        <Title v-if="showTitle" @start="startCalendar" />
+        <HelpButton v-if="!showTitle" @click="showInstructions = true" />
+        <HowToPlay v-if="showInstructions" @back="showInstructions = false" />
+        <div class="grid-container">
+            <Transition v-for="row in colCount" :name="row % 2 === 0 ? 'even' : 'odd'" :key="row">
+                <div class="container" v-if="showCalendar">
+                    <Portrait
+                        v-for="(props, index) in getRow(row)"
+                        :key="index"
+                        class="portrait"
+                        v-bind="props"
+                        :is-hovered="index == highlightKey"
+                        :look-state="index == DLN001_INDEX ? lookState : undefined"
+                        @hover="onPortraitHover(index)"
+                        @click="onPortraitClick(index)"
+                    />
+                </div>
+            </Transition>
+        </div>
     </div>
     <Intro
         :profile="selectedProfile"
@@ -284,6 +295,15 @@ function onIntroComplete() {
 </template>
 
 <style scoped>
+.calendar-container {
+    width: 1920px;
+    height: 1080px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) scaleX(var(--sx)) scaleY(var(--sy));
+}
 .grid-container {
     margin-top: 72px;
 }
