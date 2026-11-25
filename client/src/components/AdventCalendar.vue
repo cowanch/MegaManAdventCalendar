@@ -263,26 +263,24 @@ function onIntroComplete() {
 </script>
 
 <template>
-    <div class="calendar-container">
-        <Title v-if="showTitle" @start="startCalendar" />
-        <HelpButton v-if="!showTitle" @click="showInstructions = true" />
-        <HowToPlay v-if="showInstructions" @back="showInstructions = false" />
-        <div class="grid-container">
-            <Transition v-for="row in colCount" :name="row % 2 === 0 ? 'even' : 'odd'" :key="row">
-                <div class="container" v-if="showCalendar">
-                    <Portrait
-                        v-for="(props, index) in getRow(row)"
-                        :key="index"
-                        class="portrait"
-                        v-bind="props"
-                        :is-hovered="index == highlightKey"
-                        :look-state="index == DLN001_INDEX ? lookState : undefined"
-                        @hover="onPortraitHover(index)"
-                        @click="onPortraitClick(index)"
-                    />
-                </div>
-            </Transition>
-        </div>
+    <Title v-if="showTitle" @start="startCalendar" />
+    <HelpButton v-if="!showTitle" @click="showInstructions = true" />
+    <HowToPlay v-if="showInstructions" @back="showInstructions = false" />
+    <div class="grid-container">
+        <Transition v-for="row in colCount" :name="row % 2 === 0 ? 'even' : 'odd'" :key="row">
+            <div class="container" v-if="showCalendar">
+                <Portrait
+                    v-for="(props, index) in getRow(row)"
+                    :key="index"
+                    class="portrait"
+                    v-bind="props"
+                    :is-hovered="index == highlightKey"
+                    :look-state="index == DLN001_INDEX ? lookState : undefined"
+                    @hover="onPortraitHover(index)"
+                    @click="onPortraitClick(index)"
+                />
+            </div>
+        </Transition>
     </div>
     <Intro
         :profile="selectedProfile"

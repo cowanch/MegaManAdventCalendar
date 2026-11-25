@@ -30,6 +30,12 @@ body {
         touch-action: pan-y;
     }
 }
-.entity {
-    scale: calc(var(--sy) / var(--sx)) calc(var(--sy) / var(--sy));
+#app {
+  width: 1920px;
+  height: 1080px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: center center;
+  transform: translate(-50%, -50%) scale(var(--sy));
 }

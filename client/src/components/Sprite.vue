@@ -4,7 +4,6 @@
     import type { IGameInfo } from "@/interfaces/IGameInfo";
     import type { IRobotMasterProfile } from "@/interfaces/IRobotMasterProfile";
     import { getSprite } from "@/utils/assetsLoader";
-    import { getXScale } from "@/utils/scaling";
 
     const emit = defineEmits(["anim-finished"]);
 
@@ -113,9 +112,8 @@
 </script>
 
 <template>
-    <!-- <Transition @before-enter="onBeforeEnter" @enter="onEnter" @after-enter="onAfterEnter"> -->
-    <Transition @before-enter="onBeforeEnter">
-        <div class="entity sprite" v-if="spriteStyle" :style="spriteStyle" />
+    <Transition @before-enter="onBeforeEnter" @enter="onEnter" @after-enter="onAfterEnter">
+        <div class="sprite" v-if="spriteStyle" :style="spriteStyle" />
     </Transition>
 </template>
 
@@ -124,6 +122,5 @@
         margin: auto;
         position: absolute;
         z-index: 3;
-        scale: var(--sy);
     }
 </style>

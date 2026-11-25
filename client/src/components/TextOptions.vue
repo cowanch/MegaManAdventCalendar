@@ -23,7 +23,7 @@
 </script>
 
 <template>
-    <div class="entity options">
+    <div class="options">
         <TextDisplay
             v-for="option in options"
             :key="option"

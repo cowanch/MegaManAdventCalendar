@@ -46,7 +46,7 @@
             return {};
         }
         const style: StyleValue = {};
-        
+
         let index: number;
         if (profile.id === ERobotMasterId.DLN001) {
             // Special case for Mega Man
@@ -57,7 +57,7 @@
         const x = (index % 11) * 96;
         const y = Math.floor(index / 11) * 96;
         style.backgroundPosition = `-${x}px -${y}px`;
-        
+
         if (defeated) {
             style.filter = "grayscale(100%)";
         }
@@ -95,7 +95,7 @@
 </script>
 
 <template>
-    <div class="portrait-container entity">
+    <div class="portrait-container">
         <div class="stack" @mouseenter="$emit('hover')" @click="$emit('click')">
             <div class="frame" />
             <div v-if="isHovered" class="highlight" :style="highlightStyle" />

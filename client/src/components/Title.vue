@@ -36,18 +36,18 @@ function onOptionClick(id: ETitleOption) {
 <template>
     <div class="black-bg">
         <div class="title-container">
-            <div class="entity title-logo" />
-            <TextDisplay text="Advent Calendar" single-line class="entity title-text" />
-            <div class="options-container">
-                <TextOptions
-                    :options="Object.values(ETitleOption)"
-                    :hovered="hoverId"
-                    @hover="onOptionHover"
-                    @click="onOptionClick"
-                />
-                <div class="entity helmet" />
-            </div>
-            <BuyMeACoffee />
+              <div class="title-logo" />
+              <TextDisplay text="Advent Calendar" single-line class="title-text" />
+              <div class="options-container">
+                  <TextOptions
+                      :options="Object.values(ETitleOption)"
+                      :hovered="hoverId"
+                      @hover="onOptionHover"
+                      @click="onOptionClick"
+                  />
+                  <div class="helmet" />
+              </div>
+              <BuyMeACoffee />
         </div>
         <HowToPlay v-if="showInstructions" @back="showInstructions = false" />
     </div>

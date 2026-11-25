@@ -12,10 +12,9 @@
     import type { IGameInfo } from "@/interfaces/IGameInfo";
     import type { IRobotMasterProfile } from "@/interfaces/IRobotMasterProfile";
     import { getTitle } from "@/utils/assetsLoader";
-    import { getXScale } from "@/utils/scaling";
 
     const emit = defineEmits(["complete", "back"]);
-    
+
     enum EOption {
         COMPLETED = "Completed",
         PASSWORD = "Password",
@@ -47,13 +46,9 @@
 
     const spriteOrigin = computed(() => {
         if (frameIndex !== undefined && !isNaN(frameIndex)) {
-            console.log(frameIndex);
             const frameRect = document.getElementsByClassName("frame")[frameIndex].getBoundingClientRect();
-            const x = frameRect.left / getXScale();
-            const y = frameRect.bottom / getXScale();
-            console.log("testing in Intro.vue - spriteOrigin");
-            console.log(frameRect);
-            console.log(getXScale());
+            const x = frameRect.left;
+            const y = frameRect.bottom;
             return { x, y };
         }
         return undefined;
@@ -129,16 +124,16 @@
     </Transition>
     <Transition name="enter-stage">
         <div class="enter-stage" v-if="showEnterStage">
-            <div class="entity game-title" >
+            <div class="game-title" >
                 <Transition name="side">
                     <div class="game-title__img" :style="gameTitleStyle" v-if="animDone" />
                 </Transition>
             </div>
-            <div class="entity intro-text">
+            <div class="intro-text">
                 <TextDisplay v-if="showName && profile" :text="profile.name" single-line type-in @done-typing="animDone = true" />
             </div>
             <Transition name="side">
-                <TextOptions 
+                <TextOptions
                     v-if="animDone"
                     :options="availableOptions"
                     :hovered="hoverId"
@@ -164,14 +159,15 @@
         background-color: #3CBCFC;
         border-top: 6px solid #FCFCFC;
         border-bottom: 6px solid #FCFCFC;
-        height: calc(228px * var(--sy));
+        height: 228px;
         position: fixed;
-        width: 100%;
+        width: calc(100% / var(--sy) * var(--sx));
         z-index: -1;
-        top: calc(344px * var(--sy));
+        top: 344px;
         display: grid;
         grid-template-columns: repeat(3, 33%);
         justify-content: center;
+        margin-left: calc((100% - (100% / var(--sy) * var(--sx))) / 2);
     }
     .game-title {
         justify-self: center;
