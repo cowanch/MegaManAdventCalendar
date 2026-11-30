@@ -43,4 +43,8 @@
         align-items: center;
         height: 100vh;
     }
+    .xmas-message {
+        position: absolute;
+        top: 445px;
+    }
 </style>

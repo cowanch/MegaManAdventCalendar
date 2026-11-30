@@ -4,27 +4,25 @@
     import type { IGameInfo } from "@/interfaces/IGameInfo";
     import type { IRobotMasterProfile } from "@/interfaces/IRobotMasterProfile";
     import { getSprite } from "@/utils/assetsLoader";
-    import { getXScale, getYScale } from "@/utils/scaling";
+    import { getPortraitBorderWidth } from "@/utils/scaling";
 
     const emit = defineEmits(["anim-finished"]);
 
     interface Props {
         profile?: IRobotMasterProfile;
         gameInfo?: IGameInfo;
+        position?: { left: number, top: number };
         originPosition?: { x: number, y: number };
     }
 
     const {
         profile,
         gameInfo,
+        position,
         originPosition,
     } = defineProps<Props>();
 
     const spriteAnimFrame = ref<number>(0);
-
-    const spriteHeight = computed(() => {
-        return gameInfo ? gameInfo.spriteHeight : 0;
-    });
 
     const spriteSheet = computed(() => {
         return gameInfo ? getSprite(gameInfo.game) : undefined;
@@ -43,26 +41,16 @@
         return "";
     });
 
-    const leftPosition = computed(() => {
-        const screenWidth = document.body.clientWidth / getXScale();
-        const spriteWidth = (profile?.spriteWidth ?? 0);
-        const spriteOffset = profile?.xOffset ?? 0;
-        return ((screenWidth - spriteWidth) / 2) + spriteOffset;
-    });
-
-    const topPosition = computed(() => {
-        return 470 - spriteHeight.value;
-    });
-
     const spriteStyle = computed(() => {
-        if (profile && gameInfo && spriteSheet.value) {
+        if (profile && gameInfo && position && spriteSheet.value) {
+            const { left, top } = position;
             return {
                 backgroundImage: `url(${spriteSheet.value})`,
                 backgroundPosition: backgroundPosition.value,
                 width: `${profile.spriteWidth}px`,
                 height: `${gameInfo.spriteHeight}px`,
-                left: `${leftPosition.value}px`,
-                top: `${topPosition.value}px`,
+                left: `${left}px`,
+                top: `${top}px`,
             }
         }
     });
@@ -87,12 +75,14 @@
     }
 
     function onBeforeEnter(el: any) {
-        if (leftPosition.value && topPosition.value && originPosition && profile) {
-            const originX = originPosition.x - (profile.spriteWidth / 2) + profile.xOffset;
-            const originY = originPosition.y - spriteHeight.value - (24 * getYScale())
+        if (profile && gameInfo && position && originPosition) {
+            const from = {
+                x: originPosition.x - (profile.spriteWidth / 2) + profile.xOffset,
+                y: originPosition.y - gameInfo.spriteHeight - getPortraitBorderWidth(),
+            };
             gsap.set(el, {
-                x: originX - leftPosition.value,
-                y: originY - topPosition.value,
+                x: from.x - position.left,
+                y: from.y - position.top,
             });
         }
     }

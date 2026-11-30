@@ -12,7 +12,7 @@
     import type { IGameInfo } from "@/interfaces/IGameInfo";
     import type { IRobotMasterProfile } from "@/interfaces/IRobotMasterProfile";
     import { getTitle } from "@/utils/assetsLoader";
-    import { getDesignCoords } from "@/utils/scaling.ts";
+    import { getDesignCoords, getXScale } from "@/utils/scaling.ts";
 
     const emit = defineEmits(["complete", "back"]);
 
@@ -21,6 +21,8 @@
         PASSWORD = "Password",
         BACK = "Back",
     }
+
+    const SPRITE_TOP = 470;
 
     interface IProps {
         profile?: IRobotMasterProfile;
@@ -45,6 +47,24 @@
     const showName = ref<boolean>(false);
     const showPassword = ref<boolean>(false);
 
+    const spriteLeft = computed(() => {
+        if (profile) {
+            const screenWidth = document.body.clientWidth / getXScale();
+            return ((screenWidth - profile.spriteWidth) / 2) + profile.xOffset;
+        }
+        return undefined;
+    });
+
+    const spritePosition = computed(() => {
+        if (spriteLeft.value && gameInfo) {
+            return {
+                left: spriteLeft.value,
+                top: SPRITE_TOP - gameInfo.spriteHeight,
+            };
+        }
+        return undefined;
+    });
+
     const spriteOrigin = computed(() => {
         if (frameIndex !== undefined && !isNaN(frameIndex)) {
             const portrait = document.getElementsByClassName("frame")[frameIndex];
@@ -52,6 +72,16 @@
                 return undefined;
             }
             return getDesignCoords(portrait);
+        }
+        return undefined;
+    });
+
+    const explodePosition = computed(() => {
+        if (spriteLeft.value && gameInfo) {
+            return {
+                left: spriteLeft.value,
+                top: SPRITE_TOP - (gameInfo.spriteHeight / 2),
+            };
         }
         return undefined;
     });
@@ -149,10 +179,15 @@
         v-if="!isExploding"
         :profile="profile"
         :game-info="gameInfo"
+        :position="spritePosition"
         :origin-position="spriteOrigin"
         @anim-finished="showName = true"
     />
-    <Explosion v-else @explode-finished="onExplodeFinished" />
+    <Explosion 
+        v-else
+        :position="explodePosition"
+        @explode-finished="onExplodeFinished" 
+    />
     <Ending v-if="showEnding"/>
 </template>
 

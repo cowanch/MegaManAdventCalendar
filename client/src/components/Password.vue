@@ -51,6 +51,7 @@
         justify-content: flex-end;
         height: 336px;
         width: 100%;
+        margin-top: -60px;
     }
     .password-stack {
         display: grid;

@@ -9,6 +9,14 @@
 
     const emit = defineEmits(["explode-finished"]);
 
+    interface Props {
+        position?: { left: number, top: number };
+    }
+
+    const {
+        position,
+    } = defineProps<Props>();
+
     const animFrame = ref<number>(0);
     const parts1Refs = useTemplateRef("parts1");
     const parts2Refs = useTemplateRef("parts2");
@@ -18,20 +26,16 @@
         return `-${x}px 0px`;
     });
 
-    const leftPosition = computed(() => {
-        const screenWidth = window.screen.availWidth;
-        return (screenWidth - SPRITE_SIZE) / 2;
-    });
-
     const explosionStyle = computed(() => {
         const bgImg = getParticle("Explosion");
-        if (bgImg) {
+        if (bgImg && position) {
             return {
                 backgroundImage: `url(${bgImg})`,
                 backgroundPosition: backgroundPosition.value,
                 width: `${SPRITE_SIZE}px`,
                 height: `${SPRITE_SIZE}px`,
-                left: `${leftPosition.value}px`,
+                left: `${position.left}px`,
+                top: `${position.top}px`,
             };
         }
     });
@@ -100,7 +104,6 @@
 <style scoped>
     .explosion {
         position: absolute;
-        bottom: 450px;
         z-index: 10;
     }
 </style>
