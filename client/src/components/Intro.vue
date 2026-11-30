@@ -12,6 +12,7 @@
     import type { IGameInfo } from "@/interfaces/IGameInfo";
     import type { IRobotMasterProfile } from "@/interfaces/IRobotMasterProfile";
     import { getTitle } from "@/utils/assetsLoader";
+    import { getDesignCoords } from "@/utils/scaling.ts";
 
     const emit = defineEmits(["complete", "back"]);
 
@@ -46,10 +47,11 @@
 
     const spriteOrigin = computed(() => {
         if (frameIndex !== undefined && !isNaN(frameIndex)) {
-            const frameRect = document.getElementsByClassName("frame")[frameIndex].getBoundingClientRect();
-            const x = frameRect.left;
-            const y = frameRect.bottom;
-            return { x, y };
+            const portrait = document.getElementsByClassName("frame")[frameIndex];
+            if (!portrait) {
+                return undefined;
+            }
+            return getDesignCoords(portrait);
         }
         return undefined;
     });

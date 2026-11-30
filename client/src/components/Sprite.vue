@@ -4,6 +4,7 @@
     import type { IGameInfo } from "@/interfaces/IGameInfo";
     import type { IRobotMasterProfile } from "@/interfaces/IRobotMasterProfile";
     import { getSprite } from "@/utils/assetsLoader";
+    import { getXScale, getYScale } from "@/utils/scaling";
 
     const emit = defineEmits(["anim-finished"]);
 
@@ -43,9 +44,10 @@
     });
 
     const leftPosition = computed(() => {
-        const screenWidth = document.body.clientWidth;
-        const spriteWidth = profile?.spriteWidth ?? 0;
-        return (screenWidth - spriteWidth) / 2;
+        const screenWidth = document.body.clientWidth / getXScale();
+        const spriteWidth = (profile?.spriteWidth ?? 0);
+        const spriteOffset = profile?.xOffset ?? 0;
+        return ((screenWidth - spriteWidth) / 2) + spriteOffset;
     });
 
     const topPosition = computed(() => {
@@ -59,7 +61,7 @@
                 backgroundPosition: backgroundPosition.value,
                 width: `${profile.spriteWidth}px`,
                 height: `${gameInfo.spriteHeight}px`,
-                left: `${leftPosition.value + profile.xOffset}px`,
+                left: `${leftPosition.value}px`,
                 top: `${topPosition.value}px`,
             }
         }
@@ -86,10 +88,11 @@
 
     function onBeforeEnter(el: any) {
         if (leftPosition.value && topPosition.value && originPosition && profile) {
+            const originX = originPosition.x - (profile.spriteWidth / 2) + profile.xOffset;
+            const originY = originPosition.y - spriteHeight.value - (24 * getYScale())
             gsap.set(el, {
-                // x: originPosition.x - leftPosition.value - ((profile.spriteWidth / 2) / getXScale()),
-                x: originPosition.x - leftPosition.value,
-                y: (originPosition.y - (spriteHeight.value - 96)) - topPosition.value,
+                x: originX - leftPosition.value,
+                y: originY - topPosition.value,
             });
         }
     }

@@ -13,3 +13,20 @@ export function getYScale() {
 export function isMobile() {
   return document.body.clientWidth <= MOBILE_WIDTH;
 }
+
+export function getDesignCoords(el: Element) {
+  const app = document.getElementById("app");
+  if (!app) {
+    return null;
+  }
+  const appRect = app.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+
+  const sx = appRect.width / DEFAULT_WIDTH;
+  const sy = appRect.height / DEFAULT_HEIGHT;
+
+  return {
+    x: ((r.left + r.right) / 2 - appRect.left) / sx,
+    y: (r.bottom - appRect.top) / sy,
+  };
+}
