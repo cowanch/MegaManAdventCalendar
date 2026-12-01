@@ -39,6 +39,7 @@
                 top: `${position.top}px`,
             };
         }
+        return {};
     });
 
     const directions = computed(() => {
