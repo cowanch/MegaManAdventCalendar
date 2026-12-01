@@ -159,8 +159,9 @@ function getRow(row: number): { [index: number]: IPortraitProps | undefined } {
         if (mobile && index >= DLN001_INDEX) {
             index++
         }
-        if (portraitProps[index]) {
-            rowObj[index] = showPortraits.value ? portraitProps[index].value : undefined
+        const props = portraitProps[index];
+        if (props) {
+            rowObj[index] = showPortraits.value ? props.value : undefined
         }
     }
     return rowObj
