@@ -20,7 +20,7 @@ app.get("/api/days", (_, res) => {
     const currentDay = today.getDate();
     if (process.env.YEAR) {
         const year = parseInt(process.env.YEAR);
-        const startDate = new Date(year, 10, 1);
+        const startDate = new Date(year, 11, 1);
         const startCalendar = today >= startDate;
         if (!startCalendar) {
             days.push(...Array.from({ length: 24 }, (_, index) => ({
