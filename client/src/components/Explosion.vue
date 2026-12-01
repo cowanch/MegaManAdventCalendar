@@ -2,10 +2,11 @@
     import { computed, onMounted, ref, useTemplateRef } from 'vue';
     import gsap from "gsap";
     import { getParticle } from '@/utils/assetsLoader';
+    import { getYScale } from '@/utils/scaling';
 
     const ANIM_LENGTH = 5;
     const SPRITE_SIZE = 72;
-    const EXPLODE_DISTANCE = window.screen.availWidth / 2 + SPRITE_SIZE;
+    const EXPLODE_DISTANCE = (window.screen.availWidth / 2 / getYScale()) + SPRITE_SIZE;
 
     const emit = defineEmits(["explode-finished"]);
 
