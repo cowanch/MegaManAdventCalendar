@@ -18,27 +18,37 @@ app.get("/api/days", (_, res) => {
     const days: { day: number, id: number | undefined }[] = [];
     const today = new Date();
     const currentDay = today.getDate();
-    const christmasDay = new Date(2025, 12, 25);
-    let startCalendar = true;
-    if (process.env.START_DATE) {
-        const startDate = new Date(process.env.START_DATE);
-        if (today < startDate) {
-            startCalendar = false;
+    if (process.env.YEAR) {
+        const year = parseInt(process.env.YEAR);
+        const startDate = new Date(year, 10, 1);
+        const startCalendar = today >= startDate;
+        if (!startCalendar) {
+            days.push(...Array.from({ length: 24 }, (_, index) => ({
+                day: index + 1,
+                id: undefined,
+            })));
+        } else {
+            const christmasDay = new Date(year, 11, 25);
+            for (let day = 1; day < 25; day++) {
+                if (day <= currentDay || today >= christmasDay) {
+                    let id = undefined;
+                    while (!id || usedIds.has(id)) {
+                        const randomValue = generator();
+                        id = (randomValue % 46) + 3;
+                    }
+                    days.push({ day, id });
+                    usedIds.add(id);
+                } else {
+                    days.push(...Array.from({ length: 25 - day }, (_, index) => ({
+                        day: day + index,
+                        id: undefined,
+                    })));
+                    break;
+                }
+            }
         }
+        seededShuffle(days, parseInt(process.env.SHUFFLE_SEED || "2"));
     }
-    for (let day = 1; day < 25; day++) {
-        const randomValue = generator();
-        const id = (startCalendar && (today > christmasDay || day <= currentDay)) ? (randomValue % 46) + 3 : undefined;
-        if (id && usedIds.has(id)) {
-            day--;
-            continue;
-        }
-        days.push({ day, id });
-        if (id) {
-            usedIds.add(id);
-        }
-    }
-    seededShuffle(days, parseInt(process.env.SHUFFLE_SEED || "2"));
     res.json(days);
 });
 
